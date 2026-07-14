@@ -1,0 +1,3188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya - Karakteristik Fungsi Linear, Kuadrat & Eksponensial</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --bg-deep: #060818;
+    --bg-mid: #0d1224;
+    --bg-light: #161c33;
+    --accent-cyan: #00e5ff;
+    --accent-amber: #ffb340;
+    --accent-magenta: #ff3d7f;
+    --accent-green: #00ff9d;
+    --accent-violet: #b794f6;
+    --text-primary: #e8eef9;
+    --text-muted: #8a94b8;
+    --border: rgba(0, 229, 255, 0.15);
+  }
+  
+  * { box-sizing: border-box; }
+  
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+  
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  
+  /* ============ SPLASH SCREEN ============ */
+  .splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg-deep);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+    overflow: hidden;
+  }
+  
+  .splash-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  
+  .splash-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(0, 229, 255, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255, 61, 127, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(255, 179, 64, 0.06) 0%, transparent 50%),
+      var(--bg-deep);
+  }
+  
+  .splash-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+    animation: gridMove 20s linear infinite;
+  }
+  
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 60px 60px; }
+  }
+  
+  .splash-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  
+  .splash-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    animation: splashFloat 8s infinite ease-in-out;
+  }
+  
+  @keyframes splashFloat {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+    50% { transform: translateY(-30px) scale(1.5); opacity: 1; }
+  }
+  
+  .splash-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 580px;
+    padding: 0 24px;
+  }
+  
+  .splash-logo {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 24px;
+    position: relative;
+    animation: logoPulse 3s infinite ease-in-out;
+  }
+  
+  @keyframes logoPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  
+  .splash-logo-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+  
+  .splash-logo-ring:nth-child(1) {
+    border-top-color: var(--accent-cyan);
+    border-right-color: var(--accent-cyan);
+    animation: ringRotate 3s linear infinite;
+  }
+  
+  .splash-logo-ring:nth-child(2) {
+    inset: 8px;
+    border-bottom-color: var(--accent-amber);
+    border-left-color: var(--accent-amber);
+    animation: ringRotate 4s linear infinite reverse;
+  }
+  
+  .splash-logo-ring:nth-child(3) {
+    inset: 16px;
+    border-top-color: var(--accent-magenta);
+    animation: ringRotate 5s linear infinite;
+  }
+  
+  @keyframes ringRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  .splash-logo-core {
+    position: absolute;
+    inset: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 40px rgba(0, 229, 255, 0.6), inset 0 0 20px rgba(0, 0, 0, 0.3);
+  }
+  
+  .splash-logo-core i {
+    font-size: 32px;
+    color: var(--bg-deep);
+  }
+  
+  .splash-title {
+    font-size: 42px;
+    font-weight: 900;
+    margin: 0 0 8px 0;
+    background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-amber) 50%, var(--accent-magenta) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+    line-height: 1;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  
+  .splash-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0 0 4px 0;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  
+  .splash-tagline {
+    font-size: 14px;
+    color: var(--text-primary);
+    margin: 12px 0 28px 0;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+    line-height: 1.5;
+  }
+  
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .splash-loader {
+    width: 320px;
+    margin: 0 auto 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  
+  .loader-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  .loader-label .status-text {
+    color: var(--accent-cyan);
+  }
+  
+  .loader-track {
+    height: 6px;
+    background: rgba(6, 8, 24, 0.8);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .loader-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-amber), var(--accent-magenta));
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    position: relative;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+  }
+  
+  .loader-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+  
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  
+  .loader-percent {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    font-family: 'JetBrains Mono', monospace;
+    margin: 10px 0;
+    text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+  }
+  
+  .loader-percent::after {
+    content: '%';
+    font-size: 18px;
+    margin-left: 2px;
+  }
+  
+  .splash-start-btn {
+    margin-top: 20px;
+    padding: 14px 48px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-cyan), #00b8d9);
+    color: var(--bg-deep);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .splash-start-btn.ready {
+    opacity: 1;
+    transform: translateY(0);
+    animation: btnPulse 2s infinite;
+  }
+  
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 0 4px 20px rgba(0, 229, 255, 0.4); }
+    50% { box-shadow: 0 4px 30px rgba(0, 229, 255, 0.7), 0 0 0 8px rgba(0, 229, 255, 0.1); }
+  }
+  
+  .splash-start-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 8px 40px rgba(0, 229, 255, 0.6);
+  }
+  
+  .splash-start-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+  
+  .splash-start-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    animation: none;
+  }
+  
+  .splash-start-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+  
+  .splash-start-btn:active::before {
+    width: 300px;
+    height: 300px;
+  }
+  
+  .splash-footer {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.1s forwards;
+  }
+  
+  .splash-footer .dev-name {
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+  
+  /* Loading status messages */
+  .loader-messages {
+    height: 16px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-align: left;
+  }
+  
+  .loader-messages .msg {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+  .loader-messages .msg.active {
+    opacity: 1;
+    color: var(--accent-green);
+  }
+  
+  .loader-messages .msg::before {
+    content: '> ';
+    color: var(--accent-cyan);
+  }
+  
+  /* ============ BACKGROUND ATMOSPHERE ============ */
+  .bg-atmosphere {
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 15% 10%, rgba(0, 229, 255, 0.10) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 80%, rgba(255, 61, 127, 0.08) 0%, transparent 45%),
+      radial-gradient(ellipse at 50% 50%, rgba(255, 179, 64, 0.04) 0%, transparent 55%),
+      var(--bg-deep);
+    z-index: 0;
+  }
+  
+  .grid-pattern {
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 1;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  
+  .floating-particles {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-cyan);
+    animation: float 15s infinite linear;
+    opacity: 0.4;
+  }
+  
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) translateX(50px); opacity: 0; }
+  }
+  
+  .lab-container {
+    position: relative;
+    z-index: 10;
+    height: 100vh;
+    width: 100vw;
+    display: grid;
+    grid-template-rows: 64px 1fr 32px;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.3s;
+  }
+  
+  .lab-container.visible {
+    opacity: 1;
+  }
+  
+  /* Header */
+  .lab-header {
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 18, 36, 0.7);
+    backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .logo-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px rgba(0, 229, 255, 0.5);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .logo-icon::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: var(--bg-deep);
+    border-radius: 8px;
+    z-index: 1;
+  }
+  
+  .logo-icon i {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 18px;
+  }
+  
+  .logo-text h1 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
+  
+  .logo-text p {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin: 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  
+  .tab-nav {
+    display: flex;
+    gap: 2px;
+    background: rgba(6, 8, 24, 0.6);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  
+  .tab-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.3px;
+  }
+  
+  .tab-btn:hover {
+    color: var(--text-primary);
+    background: rgba(0, 229, 255, 0.06);
+  }
+  
+  .tab-btn.active {
+    color: var(--bg-deep);
+    background: linear-gradient(135deg, var(--accent-cyan), #00b8d9);
+    box-shadow: 0 4px 20px rgba(0, 229, 255, 0.4);
+    font-weight: 600;
+  }
+  
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 12px var(--accent-green);
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+  
+  /* Content area */
+  .lab-content {
+    overflow: hidden;
+    padding: 18px 28px;
+    position: relative;
+  }
+  
+  .tab-panel {
+    display: none;
+    height: 100%;
+    animation: fadeIn 0.4s ease;
+  }
+  
+  .tab-panel.active {
+    display: block;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  /* Footer */
+  .lab-footer {
+    padding: 0 28px;
+    border-top: 1px solid var(--border);
+    background: rgba(13, 18, 36, 0.7);
+    backdrop-filter: blur(20px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+  
+  /* ============ TEORI PANEL ============ */
+  .teori-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    height: 100%;
+  }
+  
+  .theory-card {
+    background: linear-gradient(160deg, rgba(22, 28, 51, 0.7), rgba(13, 18, 36, 0.7));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    overflow-y: auto;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow-x: hidden;
+  }
+  
+  .theory-card::-webkit-scrollbar { width: 4px; }
+  .theory-card::-webkit-scrollbar-track { background: transparent; }
+  .theory-card::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 2px; opacity: 0.3; }
+  
+  .theory-card:hover {
+    border-color: rgba(0, 229, 255, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  }
+  
+  .theory-card.linear { border-top: 3px solid var(--accent-cyan); }
+  .theory-card.kuadrat { border-top: 3px solid var(--accent-amber); }
+  .theory-card.eksponen { border-top: 3px solid var(--accent-magenta); }
+  
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  
+  .card-icon.linear { background: rgba(0, 229, 255, 0.12); color: var(--accent-cyan); }
+  .card-icon.kuadrat { background: rgba(255, 179, 64, 0.12); color: var(--accent-amber); }
+  .card-icon.eksponen { background: rgba(255, 61, 127, 0.12); color: var(--accent-magenta); }
+  
+  .theory-card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+  }
+  
+  .theory-card .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  
+  .formula-box {
+    background: rgba(6, 8, 24, 0.6);
+    border: 1px dashed rgba(0, 229, 255, 0.3);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  
+  .theory-card.linear .formula-box { color: var(--accent-cyan); border-color: rgba(0, 229, 255, 0.4); }
+  .theory-card.kuadrat .formula-box { color: var(--accent-amber); border-color: rgba(255, 179, 64, 0.4); }
+  .theory-card.eksponen .formula-box { color: var(--accent-magenta); border-color: rgba(255, 61, 127, 0.4); }
+  
+  .theory-section {
+    margin-top: 12px;
+  }
+  
+  .theory-section h3 {
+    font-size: 11px;
+    color: var(--accent-cyan);
+    margin: 0 0 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  
+  .theory-card.kuadrat .theory-section h3 { color: var(--accent-amber); }
+  .theory-card.eksponen .theory-section h3 { color: var(--accent-magenta); }
+  
+  .theory-section p {
+    font-size: 12px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    margin: 4px 0;
+  }
+  
+  .theory-section ul {
+    margin: 4px 0;
+    padding-left: 16px;
+  }
+  
+  .theory-section li {
+    font-size: 11.5px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin-bottom: 2px;
+  }
+  
+  .mini-graph {
+    height: 60px;
+    margin-top: 8px;
+    border-radius: 8px;
+    background: rgba(6, 8, 24, 0.5);
+    border: 1px solid var(--border);
+  }
+  
+  /* ============ PROSEDUR PANEL ============ */
+  .prosedur-container {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 20px;
+  }
+  
+  .prosedur-intro {
+    background: linear-gradient(160deg, rgba(22, 28, 51, 0.7), rgba(13, 18, 36, 0.7));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  
+  .prosedur-intro h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 8px 0;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  
+  .prosedur-intro p {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 8px 0;
+  }
+  
+  .objective-list {
+    margin-top: 16px;
+  }
+  
+  .objective-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(0, 229, 255, 0.05);
+    border-left: 2px solid var(--accent-cyan);
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  
+  .objective-item i {
+    color: var(--accent-cyan);
+    font-size: 11px;
+  }
+  
+  .step-list {
+    background: linear-gradient(160deg, rgba(22, 28, 51, 0.7), rgba(13, 18, 36, 0.7));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    overflow-y: auto;
+  }
+  
+  .step-list::-webkit-scrollbar { width: 4px; }
+  .step-list::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 2px; opacity: 0.3; }
+  
+  .step-list h3 {
+    font-size: 14px;
+    margin: 0 0 14px 0;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+  
+  .step-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.08);
+    position: relative;
+  }
+  
+  .step-item:last-child { border-bottom: none; }
+  
+  .step-number {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-cyan), #00b8d9);
+    color: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
+  }
+  
+  .step-content h4 {
+    font-size: 13px;
+    margin: 0 0 4px 0;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  
+  .step-content p {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+  
+  /* ============ SIMULASI PANEL ============ */
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr 240px;
+    gap: 14px;
+    height: 100%;
+  }
+  
+  .control-panel, .info-panel {
+    background: rgba(13, 18, 36, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  
+  .control-panel::-webkit-scrollbar,
+  .info-panel::-webkit-scrollbar { width: 4px; }
+  .control-panel::-webkit-scrollbar-thumb,
+  .info-panel::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 2px; opacity: 0.3; }
+  
+  .panel-title {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .panel-title i { color: var(--accent-cyan); }
+  
+  .function-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  
+  .func-btn {
+    padding: 10px 4px;
+    border-radius: 8px;
+    background: rgba(6, 8, 24, 0.6);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'Outfit', sans-serif;
+  }
+  
+  .func-btn i {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  
+  .func-btn:hover {
+    background: rgba(0, 229, 255, 0.06);
+    color: var(--text-primary);
+  }
+  
+  .func-btn.active.linear {
+    background: rgba(0, 229, 255, 0.15);
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.2);
+  }
+  
+  .func-btn.active.kuadrat {
+    background: rgba(255, 179, 64, 0.15);
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+    box-shadow: 0 0 16px rgba(255, 179, 64, 0.2);
+  }
+  
+  .func-btn.active.eksponen {
+    background: rgba(255, 61, 127, 0.15);
+    border-color: var(--accent-magenta);
+    color: var(--accent-magenta);
+    box-shadow: 0 0 16px rgba(255, 61, 127, 0.2);
+  }
+  
+  .equation-display {
+    background: linear-gradient(135deg, rgba(6, 8, 24, 0.8), rgba(13, 18, 36, 0.8));
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--accent-cyan);
+    transition: all 0.3s ease;
+  }
+  
+  .equation-display.kuadrat { color: var(--accent-amber); }
+  .equation-display.eksponen { color: var(--accent-magenta); }
+  
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  
+  .slider-label .param {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+  
+  .slider-label .value {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent-cyan);
+    font-weight: 600;
+    font-size: 12px;
+    background: rgba(0, 229, 255, 0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+    min-width: 50px;
+    text-align: center;
+  }
+  
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: rgba(0, 229, 255, 0.15);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 12px var(--accent-cyan);
+    border: 2px solid var(--bg-deep);
+    transition: transform 0.15s ease;
+  }
+  
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+  
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 12px var(--accent-cyan);
+    border: 2px solid var(--bg-deep);
+  }
+  
+  .canvas-container {
+    background: linear-gradient(160deg, rgba(6, 8, 24, 0.9), rgba(13, 18, 36, 0.9));
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .canvas-header {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(6, 8, 24, 0.5);
+  }
+  
+  .canvas-header h3 {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-weight: 600;
+  }
+  
+  .canvas-legend {
+    display: flex;
+    gap: 12px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  
+  .canvas-wrapper {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  #graphCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  
+  .canvas-toolbar {
+    padding: 8px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(6, 8, 24, 0.5);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  
+  .toolbar-btns {
+    display: flex;
+    gap: 6px;
+  }
+  
+  .tool-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.2s ease;
+  }
+  
+  .tool-btn:hover {
+    background: rgba(0, 229, 255, 0.15);
+    color: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+  }
+  
+  .info-card {
+    background: rgba(6, 8, 24, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  
+  .info-card-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  
+  .info-card-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-cyan);
+  }
+  
+  .info-card-value.kuadrat { color: var(--accent-amber); }
+  .info-card-value.eksponen { color: var(--accent-magenta); }
+  
+  .characteristic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .char-item {
+    padding: 8px 10px;
+    background: rgba(0, 229, 255, 0.04);
+    border-left: 2px solid var(--accent-cyan);
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  
+  .char-item .char-label {
+    color: var(--text-muted);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 2px;
+  }
+  
+  .char-item .char-value {
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .action-btns {
+    display: flex;
+    gap: 6px;
+    margin-top: auto;
+  }
+  
+  .btn-reset, .btn-screenshot {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Outfit', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  
+  .btn-reset {
+    background: linear-gradient(135deg, var(--accent-magenta), #d63268);
+    color: white;
+    box-shadow: 0 4px 16px rgba(255, 61, 127, 0.3);
+  }
+  
+  .btn-reset:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(255, 61, 127, 0.4);
+  }
+  
+  .btn-screenshot {
+    background: rgba(0, 229, 255, 0.1);
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+  }
+  
+  .btn-screenshot:hover {
+    background: rgba(0, 229, 255, 0.2);
+  }
+  
+  /* ============ LKPD PANEL ============ */
+  .lkpd-container {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 18px;
+  }
+  
+  .lkpd-header {
+    background: linear-gradient(160deg, rgba(22, 28, 51, 0.8), rgba(13, 18, 36, 0.8));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .lkpd-header h2 {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-amber));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.1;
+  }
+  
+  .lkpd-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  
+  .meta-item {
+    background: rgba(6, 8, 24, 0.5);
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  
+  .meta-item .label {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .meta-item .value {
+    font-size: 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  
+  .lkpd-info {
+    background: rgba(0, 229, 255, 0.04);
+    border: 1px dashed rgba(0, 229, 255, 0.3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  
+  .lkpd-info i {
+    color: var(--accent-cyan);
+    margin-right: 6px;
+  }
+  
+  .lkpd-questions {
+    background: linear-gradient(160deg, rgba(22, 28, 51, 0.7), rgba(13, 18, 36, 0.7));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 22px;
+    overflow-y: auto;
+  }
+  
+  .lkpd-questions::-webkit-scrollbar { width: 4px; }
+  .lkpd-questions::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 2px; opacity: 0.3; }
+  
+  .question-item {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.08);
+  }
+  
+  .question-item:last-child { border-bottom: none; }
+  
+  .question-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(0, 229, 255, 0.15);
+    color: var(--accent-cyan);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    margin-right: 8px;
+  }
+  
+  .question-text {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    line-height: 1.5;
+    display: inline;
+  }
+  
+  .answer-input {
+    width: 100%;
+    margin-top: 8px;
+    background: rgba(6, 8, 24, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-family: 'Outfit', sans-serif;
+    resize: none;
+    min-height: 36px;
+    transition: all 0.2s ease;
+  }
+  
+  .answer-input:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.04);
+    box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
+  }
+  
+  .lkpd-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  
+  .lkpd-btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'Outfit', sans-serif;
+  }
+  
+  .lkpd-btn.save {
+    background: linear-gradient(135deg, var(--accent-cyan), #00b8d9);
+    color: var(--bg-deep);
+  }
+  
+  .lkpd-btn.clear {
+    background: rgba(255, 61, 127, 0.15);
+    color: var(--accent-magenta);
+    border: 1px solid var(--accent-magenta);
+  }
+  
+  /* ============ PENGEMBANG PANEL ============ */
+  .pengembang-container {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 20px;
+  }
+  
+  .profile-card {
+    background: linear-gradient(160deg, rgba(22, 28, 51, 0.8), rgba(13, 18, 36, 0.8));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .profile-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(0, 229, 255, 0.08) 0%, transparent 40%);
+    animation: rotate 20s linear infinite;
+  }
+  
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  .profile-avatar {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+    padding: 3px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 8px 32px rgba(0, 229, 255, 0.3);
+  }
+  
+  .profile-avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--bg-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    font-family: 'Outfit', sans-serif;
+  }
+  
+  .profile-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .profile-role {
+    font-size: 12px;
+    color: var(--accent-cyan);
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 2;
+    letter-spacing: 0.5px;
+  }
+  
+  .profile-school {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .profile-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .badge {
+    padding: 4px 10px;
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 10px;
+    color: var(--accent-cyan);
+    font-weight: 500;
+  }
+  
+  .info-section {
+    background: linear-gradient(160deg, rgba(22, 28, 51, 0.7), rgba(13, 18, 36, 0.7));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 26px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .info-section::-webkit-scrollbar { width: 4px; }
+  .info-section::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 2px; opacity: 0.3; }
+  
+  .info-block h3 {
+    font-size: 12px;
+    color: var(--accent-cyan);
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .info-block p {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin: 0;
+  }
+  
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  
+  .info-row {
+    background: rgba(6, 8, 24, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  
+  .info-row .label {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  
+  .info-row .val {
+    font-size: 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  
+  .tech-tag {
+    padding: 4px 10px;
+    background: rgba(255, 179, 64, 0.1);
+    border: 1px solid rgba(255, 179, 64, 0.3);
+    border-radius: 12px;
+    font-size: 10px;
+    color: var(--accent-amber);
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(13, 18, 36, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--accent-cyan);
+    border-radius: 10px;
+    padding: 10px 18px;
+    color: var(--text-primary);
+    font-size: 12px;
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 32px rgba(0, 229, 255, 0.2);
+  }
+  
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  
+  .toast i { color: var(--accent-cyan); }
+  
+  /* Sound toggle */
+  .sound-toggle {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--accent-cyan);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s ease;
+  }
+  
+  .sound-toggle:hover {
+    background: rgba(0, 229, 255, 0.15);
+  }
+  
+  .sound-toggle.muted {
+    color: var(--text-muted);
+    background: rgba(6, 8, 24, 0.6);
+  }
+</style>
+</head>
+<body>
+  
+  <!-- ============ SPLASH SCREEN ============ -->
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-bg"></div>
+    <div class="splash-grid"></div>
+    <div class="splash-particles" id="splashParticles"></div>
+    
+    <div class="splash-content">
+      <div class="splash-logo">
+        <div class="splash-logo-ring"></div>
+        <div class="splash-logo-ring"></div>
+        <div class="splash-logo-ring"></div>
+        <div class="splash-logo-core">
+          <i class="fa-solid fa-flask-vial"></i>
+        </div>
+      </div>
+      
+      <h1 class="splash-title">MATHLAB VIRTUAL</h1>
+      <p class="splash-subtitle">Laboratorium Matematika Interaktif</p>
+      <p class="splash-tagline">
+        Eksplorasi karakteristik fungsi <b style="color:var(--accent-cyan)">Linear</b>, 
+        <b style="color:var(--accent-amber)">Kuadrat</b>, dan 
+        <b style="color:var(--accent-magenta)">Eksponensial</b> beserta grafiknya
+      </p>
+      
+      <div class="splash-loader">
+        <div class="loader-label">
+          <span>MEMUATKAN LAB MAYA</span>
+          <span class="status-text" id="loaderStatus">MENUNGGU</span>
+        </div>
+        <div class="loader-track">
+          <div class="loader-fill" id="loaderFill"></div>
+        </div>
+        <div class="loader-percent" id="loaderPercent">0</div>
+        <div class="loader-messages" id="loaderMessages">
+          <div class="msg" data-step="0">Inisialisasi sistem laboratorium...</div>
+          <div class="msg" data-step="1">Memuat modul teori & referensi...</div>
+          <div class="msg" data-step="2">Menyiapkan kanvas grafik interaktif...</div>
+          <div class="msg" data-step="3">Mengkalibrasi slider parameter...</div>
+          <div class="msg" data-step="4">Mengaktifkan modul audio...</div>
+          <div class="msg" data-step="5">Sistem siap digunakan!</div>
+        </div>
+      </div>
+      
+      <button class="splash-start-btn" id="startBtn" disabled>
+        <i class="fa-solid fa-play"></i>
+        Mulai Eksplorasi
+      </button>
+    </div>
+    
+    <div class="splash-footer">
+      Dikembangkan oleh <span class="dev-name">Irawati Karim, S.Pd.</span> &middot; SMA Negeri 1 Pulau Morotai &middot; Fase F
+    </div>
+  </div>
+  
+  <!-- ============ MAIN LAB ============ -->
+  <div class="bg-atmosphere"></div>
+  <div class="grid-pattern"></div>
+  <div class="floating-particles" id="particleContainer"></div>
+  
+  <div class="lab-container" id="labContainer">
+    <!-- HEADER -->
+    <header class="lab-header">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <i class="fa-solid fa-flask-vial"></i>
+        </div>
+        <div class="logo-text">
+          <h1>MATHLAB VIRTUAL</h1>
+          <p>Karakteristik Fungsi &mdash; Fase F</p>
+        </div>
+      </div>
+      
+      <nav class="tab-nav" id="tabNav">
+        <button class="tab-btn active" data-tab="teori"><i class="fa-solid fa-book"></i>Teori</button>
+        <button class="tab-btn" data-tab="prosedur"><i class="fa-solid fa-list-check"></i>Prosedur</button>
+        <button class="tab-btn" data-tab="simulasi"><i class="fa-solid fa-wave-square"></i>Simulasi</button>
+        <button class="tab-btn" data-tab="lkpd"><i class="fa-solid fa-pen-to-square"></i>LKPD</button>
+        <button class="tab-btn" data-tab="pengembang"><i class="fa-solid fa-user-tie"></i>Pengembang</button>
+      </nav>
+      
+      <div class="header-meta">
+        <button class="sound-toggle" id="soundToggle" title="Aktifkan/Matikan Suara">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="status-dot"></span>
+          <span>SYSTEM ONLINE</span>
+        </div>
+      </div>
+    </header>
+    
+    <!-- CONTENT -->
+    <main class="lab-content">
+      
+      <!-- TAB TEORI -->
+      <section class="tab-panel active" id="panel-teori">
+        <div class="teori-grid">
+          
+          <div class="theory-card linear">
+            <div class="card-icon linear"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <h2>Fungsi Linear</h2>
+            <div class="subtitle">Bentuk Umum & Karakteristik</div>
+            
+            <div class="formula-box">f(x) = ax + b</div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-circle-info"></i> Definisi</h3>
+              <p>Fungsi linear adalah fungsi polinom berderajat satu. Grafiknya berupa garis lurus yang memetakan setiap nilai input <span class="mono">x</span> ke nilai output <span class="mono">f(x)</span>.</p>
+            </div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-gear"></i> Parameter</h3>
+              <ul>
+                <li><b>a</b> &mdash; gradien/kemiringan (menentukan arah & kemiringan garis)</li>
+                <li><b>b</b> &mdash; konstanta (titik potong sumbu Y)</li>
+              </ul>
+            </div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-chart-line"></i> Karakteristik Grafik</h3>
+              <ul>
+                <li>Garis lurus tak terbatas</li>
+                <li>a &gt; 0: naik ke kanan</li>
+                <li>a &lt; 0: turun ke kanan</li>
+                <li>a = 0: garis horizontal</li>
+                <li>Titik potong Y: (0, b)</li>
+                <li>Titik potong X: (&minus;b/a, 0)</li>
+              </ul>
+            </div>
+            
+            <canvas class="mini-graph" id="miniLinear"></canvas>
+          </div>
+          
+          <div class="theory-card kuadrat">
+            <div class="card-icon kuadrat"><i class="fa-solid fa-bezier-curve"></i></div>
+            <h2>Fungsi Kuadrat</h2>
+            <div class="subtitle">Bentuk Umum & Karakteristik</div>
+            
+            <div class="formula-box">f(x) = ax² + bx + c</div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-circle-info"></i> Definisi</h3>
+              <p>Fungsi kuadrat adalah fungsi polinom berderajat dua. Grafiknya berbentuk parabola dengan titik puncak (vertex) sebagai nilai ekstrem.</p>
+            </div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-gear"></i> Parameter</h3>
+              <ul>
+                <li><b>a</b> &mdash; menentukan arah pembukaan parabola</li>
+                <li><b>b</b> &mdash; mempengaruhi posisi sumbu simetri</li>
+                <li><b>c</b> &mdash; titik potong sumbu Y</li>
+              </ul>
+            </div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-chart-line"></i> Karakteristik Grafik</h3>
+              <ul>
+                <li>Bentuk parabola (U atau ∩)</li>
+                <li>a &gt; 0: terbuka ke atas</li>
+                <li>a &lt; 0: terbuka ke bawah</li>
+                <li>Sumbu simetri: x = &minus;b/(2a)</li>
+                <li>Titik puncak: (&minus;b/2a, D)</li>
+                <li>Diskriminan: Δ = b² &minus; 4ac</li>
+              </ul>
+            </div>
+            
+            <canvas class="mini-graph" id="miniKuadrat"></canvas>
+          </div>
+          
+          <div class="theory-card eksponen">
+            <div class="card-icon eksponen"><i class="fa-solid fa-rocket"></i></div>
+            <h2>Fungsi Eksponensial</h2>
+            <div class="subtitle">Bentuk Umum & Karakteristik</div>
+            
+            <div class="formula-box">f(x) = a · b^x</div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-circle-info"></i> Definisi</h3>
+              <p>Fungsi eksponensial adalah fungsi dengan variabel sebagai pangkat. Memodelkan pertumbuhan atau peluruhan yang sangat cepat.</p>
+            </div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-gear"></i> Parameter</h3>
+              <ul>
+                <li><b>a</b> &mdash; konstanta pengali (nilai awal)</li>
+                <li><b>b</b> &mdash; basis (faktor pertumbuhan)</li>
+              </ul>
+            </div>
+            
+            <div class="theory-section">
+              <h3><i class="fa-solid fa-chart-line"></i> Karakteristik Grafik</h3>
+              <ul>
+                <li>b &gt; 1: pertumbuhan cepat</li>
+                <li>0 &lt; b &lt; 1: peluruhan</li>
+                <li>Asimtot mendatar: y = 0</li>
+                <li>Tidak pernah memotong sumbu X</li>
+                <li>Tidak ada nilai negatif</li>
+                <li>Domain: ℝ, Range: (0, ∞)</li>
+              </ul>
+            </div>
+            
+            <canvas class="mini-graph" id="miniEksponen"></canvas>
+          </div>
+          
+        </div>
+      </section>
+      
+      <!-- TAB PROSEDUR -->
+      <section class="tab-panel" id="panel-prosedur">
+        <div class="prosedur-container">
+          <div class="prosedur-intro">
+            <div>
+              <h2>Prosedur<br>Penggunaan Lab</h2>
+              <p>Ikuti langkah-langkah berikut untuk memanfaatkan lab maya ini secara optimal dalam memahami karakteristik fungsi linear, kuadrat, dan eksponensial.</p>
+            </div>
+            
+            <div class="objective-list">
+              <div class="objective-item">
+                <i class="fa-solid fa-bullseye"></i>
+                <span>Memahami bentuk umum tiga fungsi</span>
+              </div>
+              <div class="objective-item">
+                <i class="fa-solid fa-bullseye"></i>
+                <span>Menganalisis pengaruh parameter pada grafik</span>
+              </div>
+              <div class="objective-item">
+                <i class="fa-solid fa-bullseye"></i>
+                <span>Identifikasi karakteristik grafik masing-masing fungsi</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="step-list">
+            <h3><i class="fa-solid fa-list-ol"></i> Langkah Kerja</h3>
+            
+            <div class="step-item">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <h4>Membaca Tab Teori</h4>
+                <p>Pelajari bentuk umum, parameter, dan karakteristik dari fungsi linear, kuadrat, dan eksponensial pada tab Teori.</p>
+              </div>
+            </div>
+            
+            <div class="step-item">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <h4>Membuka Tab Simulasi</h4>
+                <p>Pilih jenis fungsi yang akan diselidiki dengan menekan tombol Linear, Kuadrat, atau Eksponensial pada panel kiri.</p>
+              </div>
+            </div>
+            
+            <div class="step-item">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <h4>Mengatur Parameter</h4>
+                <p>Gerakkan slider a, b, dan c untuk mengubah nilai parameter. Amati perubahan grafik secara real-time pada canvas.</p>
+              </div>
+            </div>
+            
+            <div class="step-item">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <h4>Menganalisis Karakteristik</h4>
+                <p>Perhatikan panel informasi di sebelah kanan yang menampilkan titik potong, puncak, dan sifat-sifat fungsi secara otomatis.</p>
+              </div>
+            </div>
+            
+            <div class="step-item">
+              <div class="step-number">5</div>
+              <div class="step-content">
+                <h4>Merubah Jenis Fungsi</h4>
+                <p>Bandingkan bentuk grafik antar fungsi dengan berpindah dari satu jenis ke jenis lainnya menggunakan tombol pemilih.</p>
+              </div>
+            </div>
+            
+            <div class="step-item">
+              <div class="step-number">6</div>
+              <div class="step-content">
+                <h4>Menggunakan Tombol Reset</h4>
+                <p>Tekan tombol Reset untuk mengembalikan semua parameter ke nilai awal. Gunakan tombol zoom untuk melihat detail grafik.</p>
+              </div>
+            </div>
+            
+            <div class="step-item">
+              <div class="step-number">7</div>
+              <div class="step-content">
+                <h4>Mengerjakan LKPD</h4>
+                <p>Buka tab LKPD dan jawab pertanyaan-pertanyaan berdasarkan hasil eksplorasi simulasi yang telah dilakukan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- TAB SIMULASI -->
+      <section class="tab-panel" id="panel-simulasi">
+        <div class="sim-layout">
+          
+          <div class="control-panel">
+            <div>
+              <p class="panel-title"><i class="fa-solid fa-sliders"></i> Pilih Fungsi</p>
+              <div class="function-selector">
+                <button class="func-btn active linear" data-func="linear">
+                  <i class="fa-solid fa-arrow-trend-up"></i>
+                  Linear
+                </button>
+                <button class="func-btn" data-func="kuadrat">
+                  <i class="fa-solid fa-bezier-curve"></i>
+                  Kuadrat
+                </button>
+                <button class="func-btn" data-func="eksponen">
+                  <i class="fa-solid fa-rocket"></i>
+                  Eksponen
+                </button>
+              </div>
+            </div>
+            
+            <div>
+              <p class="panel-title"><i class="fa-solid fa-square-root-variable"></i> Persamaan</p>
+              <div class="equation-display" id="equationDisplay">f(x) = 1x + 0</div>
+            </div>
+            
+            <div>
+              <p class="panel-title"><i class="fa-solid fa-gauge-high"></i> Parameter</p>
+              <div id="sliderContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+            </div>
+            
+            <div class="action-btns">
+              <button class="btn-screenshot" id="btnScreenshot" title="Zoom In">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </button>
+              <button class="btn-screenshot" id="btnZoomOut" title="Zoom Out">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+              </button>
+              <button class="btn-reset" id="btnReset" title="Reset">
+                <i class="fa-solid fa-rotate-left"></i> Reset
+              </button>
+            </div>
+          </div>
+          
+          <div class="canvas-container">
+            <div class="canvas-header">
+              <h3><i class="fa-solid fa-chart-line"></i> <span id="canvasTitle">Grafik Fungsi Linear</span></h3>
+              <div class="canvas-legend">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background:var(--accent-cyan);box-shadow:0 0 8px var(--accent-cyan)"></span>
+                  <span id="legendLabel">f(x) = ax + b</span>
+                </div>
+              </div>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="graphCanvas"></canvas>
+            </div>
+            <div class="canvas-toolbar">
+              <span><i class="fa-solid fa-mouse-pointer"></i> Klik & drag grafik untuk menggeser</span>
+              <span>Skala: <span class="mono" id="scaleLabel" style="color:var(--accent-cyan)">1.0x</span></span>
+            </div>
+          </div>
+          
+          <div class="info-panel">
+            <div>
+              <p class="panel-title"><i class="fa-solid fa-square-poll-vertical"></i> Informasi Grafik</p>
+              <div class="characteristic-list" id="characteristicList"></div>
+            </div>
+            
+            <div>
+              <p class="panel-title"><i class="fa-solid fa-lightbulb"></i> Analisis</p>
+              <div class="info-card">
+                <div class="info-card-label" id="analysisLabel">Gradien</div>
+                <div class="info-card-value" id="analysisValue">a = 1.00</div>
+              </div>
+              <div class="info-card" style="margin-top:6px;">
+                <div class="info-card-label">Catatan</div>
+                <div style="font-size:11px;color:var(--text-primary);line-height:1.5;margin-top:4px;" id="analysisNote">
+                  Garis lurus dengan kemiringan positif, naik dari kiri ke kanan.
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+      
+      <!-- TAB LKPD -->
+      <section class="tab-panel" id="panel-lkpd">
+        <div class="lkpd-container">
+          <div class="lkpd-header">
+            <div>
+              <h2>Lembar Kerja<br>Peserta Didik</h2>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Eksplorasi Karakteristik Fungsi Linear, Kuadrat & Eksponensial</p>
+            </div>
+            
+            <div class="lkpd-meta">
+              <div class="meta-item">
+                <div class="label">Mata Pelajaran</div>
+                <div class="value">Matematika</div>
+              </div>
+              <div class="meta-item">
+                <div class="label">Fase</div>
+                <div class="value">F (Kelas 11)</div>
+              </div>
+              <div class="meta-item">
+                <div class="label">Alokasi Waktu</div>
+                <div class="value">2 × 45 menit</div>
+              </div>
+              <div class="meta-item">
+                <div class="label">Nama Siswa</div>
+                <div class="value" style="color:var(--text-muted);font-style:italic;font-weight:400;">Isi di sisi kanan →</div>
+              </div>
+            </div>
+            
+            <div class="lkpd-info">
+              <i class="fa-solid fa-circle-info"></i>
+              <b>Tujuan:</b> Siswa mampu mengidentifikasi karakteristik dasar dan bentuk umum dari fungsi linear, kuadrat, dan eksponensial beserta grafiknya melalui eksplorasi simulasi.
+            </div>
+            
+            <div class="lkpd-info" style="background:rgba(255,179,64,0.05);border-color:rgba(255,179,64,0.3);">
+              <i class="fa-solid fa-triangle-exclamation" style="color:var(--accent-amber)"></i>
+              <b>Petunjuk:</b> Jawablah pertanyaan berikut berdasarkan hasil pengamatan simulasi pada tab Simulasi. Tulis jawaban pada kolom yang tersedia.
+            </div>
+          </div>
+          
+          <div class="lkpd-questions">
+            <div style="margin-bottom:10px;">
+              <input class="answer-input" id="studentName" placeholder="Nama Lengkap Siswa" style="min-height:auto;font-weight:600;">
+            </div>
+            
+            <div class="question-item">
+              <span class="question-num">1</span>
+              <span class="question-text">Tuliskan bentuk umum dari fungsi linear, fungsi kuadrat, dan fungsi eksponensial beserta keterangan setiap parameternya.</span>
+              <textarea class="answer-input" data-q="1" placeholder="Tulis jawaban Anda..."></textarea>
+            </div>
+            
+            <div class="question-item">
+              <span class="question-num">2</span>
+              <span class="question-text">Pada fungsi linear <span class="mono">f(x) = ax + b</span>, apa yang terjadi pada grafik jika nilai <b>a</b> diperbesar? Jelaskan pengaruh gradien terhadap kemiringan garis.</span>
+              <textarea class="answer-input" data-q="2" placeholder="Tulis jawaban Anda..."></textarea>
+            </div>
+            
+            <div class="question-item">
+              <span class="question-num">3</span>
+              <span class="question-text">Pada fungsi kuadrat <span class="mono">f(x) = ax² + bx + c</span>, bagaimana pengaruh tanda <b>a</b> (positif atau negatif) terhadap arah pembukaan parabola?</span>
+              <textarea class="answer-input" data-q="3" placeholder="Tulis jawaban Anda..."></textarea>
+            </div>
+            
+            <div class="question-item">
+              <span class="question-num">4</span>
+              <span class="question-text">Tentukan koordinat titik puncak dari parabola <span class="mono">f(x) = 2x² &minus; 8x + 5</span> menggunakan rumus sumbu simetri. Tunjukkan langkah perhitungan.</span>
+              <textarea class="answer-input" data-q="4" placeholder="Tulis jawaban Anda..."></textarea>
+            </div>
+            
+            <div class="question-item">
+              <span class="question-num">5</span>
+              <span class="question-text">Pada fungsi eksponensial <span class="mono">f(x) = a · b^x</span>, apa perbedaan grafik ketika <b>b &gt; 1</b> dibandingkan <b>0 &lt; b &lt; 1</b>? Jelaskan dengan kalimat sendiri.</span>
+              <textarea class="answer-input" data-q="5" placeholder="Tulis jawaban Anda..."></textarea>
+            </div>
+            
+            <div class="question-item">
+              <span class="question-num">6</span>
+              <span class="question-text">Mengapa grafik fungsi eksponensial tidak pernah memotong sumbu X? Jelaskan konsep asimtot yang terkait.</span>
+              <textarea class="answer-input" data-q="6" placeholder="Tulis jawaban Anda..."></textarea>
+            </div>
+            
+            <div class="question-item">
+              <span class="question-num">7</span>
+              <span class="question-text">Berdasarkan simulasi yang Anda lakukan, sebutkan tiga perbedaan utama antara grafik fungsi linear, kuadrat, dan eksponensial.</span>
+              <textarea class="answer-input" data-q="7" placeholder="Tulis jawaban Anda..."></textarea>
+            </div>
+            
+            <div class="lkpd-actions">
+              <button class="lkpd-btn save" id="btnSaveLkpd">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Jawaban
+              </button>
+              <button class="lkpd-btn clear" id="btnClearLkpd">
+                <i class="fa-solid fa-trash"></i> Hapus Semua
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- TAB PENGEMBANG -->
+      <section class="tab-panel" id="panel-pengembang">
+        <div class="pengembang-container">
+          
+          <div class="profile-card">
+            <div class="profile-avatar">
+              <div class="profile-avatar-inner">IK</div>
+            </div>
+            <h2 class="profile-name">Irawati Karim, S.Pd.</h2>
+            <div class="profile-role">Guru Matematika</div>
+            <div class="profile-school">SMA Negeri 1 Pulau Morotai</div>
+            
+            <div class="profile-badges">
+              <span class="badge"><i class="fa-solid fa-graduation-cap"></i> Fase F</span>
+              <span class="badge"><i class="fa-solid fa-award"></i> Certified Educator</span>
+              <span class="badge"><i class="fa-solid fa-laptop-code"></i> EdTech Developer</span>
+            </div>
+          </div>
+          
+          <div class="info-section">
+            <div class="info-block">
+              <h3><i class="fa-solid fa-user"></i> Tentang Pengembang</h3>
+              <p>Irawati Karim, S.Pd. adalah Guru Matematika di SMA Negeri 1 Pulau Morotai, Kabupaten Pulau Morotai, Provinsi Maluku Utara. Berkomitmen mengembangkan media pembelajaran berbasis digital untuk mendukung pemahaman konsep matematis siswa di daerah kepulauan.</p>
+            </div>
+            
+            <div class="info-block">
+              <h3><i class="fa-solid fa-circle-info"></i> Informasi Mengajar</h3>
+              <div class="info-grid">
+                <div class="info-row">
+                  <div class="label">Mata Pelajaran</div>
+                  <div class="val">Matematika</div>
+                </div>
+                <div class="info-row">
+                  <div class="label">Fase / Jenjang</div>
+                  <div class="val">F / SMA</div>
+                </div>
+                <div class="info-row">
+                  <div class="label">Kelas</div>
+                  <div class="val">XI (Sebelas)</div>
+                </div>
+                <div class="info-row">
+                  <div class="label">Topik</div>
+                  <div class="val">Fungsi & Grafik</div>
+                </div>
+                <div class="info-row">
+                  <div class="label">Asal Sekolah</div>
+                  <div class="val">SMAN 1 Pulau Morotai</div>
+                </div>
+                <div class="info-row">
+                  <div class="label">Tahun</div>
+                  <div class="val">2024 / 2025</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="info-block">
+              <h3><i class="fa-solid fa-book-open"></i> Tentang Lab Maya</h3>
+              <p>Lab maya ini dirancang untuk membantu siswa mengeksplorasi karakteristik dasar dan bentuk umum dari fungsi linear, kuadrat, dan eksponensial melalui visualisasi grafik interaktif. Siswa dapat mengubah parameter dan mengamati perubahan grafik secara real-time, sehingga konsep abstrak menjadi lebih konkret dan mudah dipahami.</p>
+            </div>
+            
+            <div class="info-block">
+              <h3><i class="fa-solid fa-code"></i> Teknologi yang Digunakan</h3>
+              <div class="tech-stack">
+                <span class="tech-tag">HTML5</span>
+                <span class="tech-tag">CSS3</span>
+                <span class="tech-tag">JavaScript</span>
+                <span class="tech-tag">Tailwind CSS</span>
+                <span class="tech-tag">Canvas API</span>
+                <span class="tech-tag">Web Audio API</span>
+              </div>
+            </div>
+            
+            <div class="info-block">
+              <h3><i class="fa-solid fa-quote-left"></i> Motto</h3>
+              <p style="font-style:italic;color:var(--accent-cyan);font-size:13px;border-left:2px solid var(--accent-cyan);padding-left:12px;">"Pembelajaran yang bermakna lahir dari rasa ingin tahu yang ditumbuhkan melalui pengalaman langsung."</p>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+      
+    </main>
+    
+    <!-- FOOTER -->
+    <footer class="lab-footer">
+      <div>
+        <i class="fa-solid fa-copyright"></i> 2024 MathLab Virtual &mdash; Irawati Karim, S.Pd.
+      </div>
+      <div style="display:flex;gap:16px;">
+        <span><i class="fa-solid fa-school"></i> SMA Negeri 1 Pulau Morotai</span>
+        <span><i class="fa-solid fa-layer-group"></i> Fase F &mdash; Matematika</span>
+        <span><i class="fa-solid fa-circle-check" style="color:var(--accent-green)"></i> v1.0.0</span>
+      </div>
+    </footer>
+  </div>
+  
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastMsg">Tindakan berhasil</span>
+  </div>
+
+<script>
+/* ====================================================
+   LAB MAYA - FUNGSI LINEAR, KUADRAT, EKSPONENSIAL
+   Pengembang: Irawati Karim, S.Pd.
+   SMA Negeri 1 Pulau Morotai
+   ==================================================== */
+
+// ============ AUDIO SYSTEM ============
+let audioCtx = null;
+let soundEnabled = true;
+let audioReady = false;
+
+function initAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioReady = true;
+    } catch(e) {
+      soundEnabled = false;
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playTone(freq, duration = 0.08, type = 'sine', volume = 0.04) {
+  if (!soundEnabled || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playClick() { playTone(880, 0.06, 'triangle', 0.05); }
+function playTabSwitch() { 
+  playTone(523, 0.08, 'sine', 0.04); 
+  setTimeout(() => playTone(784, 0.08, 'sine', 0.04), 60);
+}
+function playSlider() { playTone(660, 0.04, 'sine', 0.025); }
+function playReset() { 
+  playTone(440, 0.08, 'sawtooth', 0.04);
+  setTimeout(() => playTone(330, 0.1, 'sawtooth', 0.04), 80);
+}
+function playSuccess() {
+  playTone(523, 0.08, 'triangle', 0.04);
+  setTimeout(() => playTone(659, 0.08, 'triangle', 0.04), 80);
+  setTimeout(() => playTone(784, 0.12, 'triangle', 0.04), 160);
+}
+function playBootUp() {
+  playTone(330, 0.1, 'sine', 0.04);
+  setTimeout(() => playTone(440, 0.1, 'sine', 0.04), 100);
+  setTimeout(() => playTone(523, 0.1, 'sine', 0.04), 200);
+  setTimeout(() => playTone(659, 0.15, 'sine', 0.05), 300);
+  setTimeout(() => playTone(784, 0.2, 'triangle', 0.05), 450);
+}
+function playLoadingBeep() { playTone(1200, 0.03, 'square', 0.02); }
+function playStartSound() {
+  playTone(523, 0.1, 'triangle', 0.05);
+  setTimeout(() => playTone(659, 0.1, 'triangle', 0.05), 80);
+  setTimeout(() => playTone(784, 0.1, 'triangle', 0.05), 160);
+  setTimeout(() => playTone(1047, 0.25, 'triangle', 0.06), 240);
+}
+
+// ============ SPLASH PARTICLES ============
+function createSplashParticles() {
+  const container = document.getElementById('splashParticles');
+  const colors = ['#00e5ff', '#ffb340', '#ff3d7f', '#00ff9d'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'splash-particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 8 + 's';
+    p.style.animationDuration = (5 + Math.random() * 5) + 's';
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    p.style.background = c;
+    p.style.boxShadow = `0 0 10px ${c}`;
+    container.appendChild(p);
+  }
+}
+createSplashParticles();
+
+// ============ LOADING SYSTEM ============
+const loadingMessages = [
+  { step: 0, text: 'Inisialisasi sistem laboratorium...', percent: 15 },
+  { step: 1, text: 'Memuat modul teori & referensi...', percent: 32 },
+  { step: 2, text: 'Menyiapkan kanvas grafik interaktif...', percent: 54 },
+  { step: 3, text: 'Mengkalibrasi slider parameter...', percent: 72 },
+  { step: 4, text: 'Mengaktifkan modul audio...', percent: 88 },
+  { step: 5, text: 'Sistem siap digunakan!', percent: 100 }
+];
+
+let currentStep = 0;
+let currentPercent = 0;
+
+function startLoading() {
+  const loaderFill = document.getElementById('loaderFill');
+  const loaderPercent = document.getElementById('loaderPercent');
+  const loaderStatus = document.getElementById('loaderStatus');
+  const messages = document.querySelectorAll('.loader-messages .msg');
+  
+  // Activate first message
+  messages[0].classList.add('active');
+  playLoadingBeep();
+  
+  const interval = setInterval(() => {
+    const target = loadingMessages[currentStep];
+    
+    // Animate percentage
+    const percentInterval = setInterval(() => {
+      if (currentPercent < target.percent) {
+        currentPercent++;
+        loaderFill.style.width = currentPercent + '%';
+        loaderPercent.textContent = currentPercent;
+        
+        if (currentPercent % 10 === 0) {
+          playLoadingBeep();
+        }
+      } else {
+        clearInterval(percentInterval);
+      }
+    }, 25);
+    
+    // Update messages
+    messages.forEach(m => m.classList.remove('active'));
+    messages[currentStep].classList.add('active');
+    
+    if (currentStep === 1) loaderStatus.textContent = 'MEMUAT';
+    else if (currentStep === 2) loaderStatus.textContent = 'MEMPERSIAPKAN';
+    else if (currentStep === 3) loaderStatus.textContent = 'KALIBRASI';
+    else if (currentStep === 4) loaderStatus.textContent = 'AUDIO';
+    else if (currentStep === 5) {
+      loaderStatus.textContent = 'SIAP';
+      loaderStatus.style.color = 'var(--accent-green)';
+    }
+    
+    currentStep++;
+    
+    if (currentStep >= loadingMessages.length) {
+      clearInterval(interval);
+      setTimeout(() => {
+        const btn = document.getElementById('startBtn');
+        btn.disabled = false;
+        btn.classList.add('ready');
+        playBootUp();
+      }, 400);
+    }
+  }, 800);
+}
+
+// ============ START BUTTON ============
+document.getElementById('startBtn').addEventListener('click', function() {
+  if (this.disabled) return;
+  
+  initAudio();
+  playStartSound();
+  
+  const splash = document.getElementById('splashScreen');
+  const lab = document.getElementById('labContainer');
+  
+  splash.classList.add('hidden');
+  
+  setTimeout(() => {
+    lab.classList.add('visible');
+    setTimeout(() => {
+      resizeCanvas();
+      drawGraph();
+      drawMiniGraphs();
+      showToast('Selamat datang di MathLab Virtual!', 'flask-vial');
+    }, 300);
+  }, 400);
+});
+
+// Start loading after small delay
+setTimeout(startLoading, 1200);
+
+// ============ PARTICLES (MAIN) ============
+function createParticles() {
+  const container = document.getElementById('particleContainer');
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 15 + 's';
+    p.style.animationDuration = (10 + Math.random() * 10) + 's';
+    const colors = ['#00e5ff', '#ffb340', '#ff3d7f', '#00ff9d'];
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    p.style.background = c;
+    p.style.boxShadow = `0 0 8px ${c}`;
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+// ============ TAB SYSTEM ============
+const tabButtons = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+
+tabButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    initAudio();
+    const tab = btn.dataset.tab;
+    tabButtons.forEach(b => b.classList.remove('active'));
+    tabPanels.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + tab).classList.add('active');
+    playTabSwitch();
+    
+    if (tab === 'simulasi') {
+      setTimeout(() => { resizeCanvas(); drawGraph(); }, 100);
+    }
+  });
+});
+
+// ============ SOUND TOGGLE ============
+const soundToggle = document.getElementById('soundToggle');
+soundToggle.addEventListener('click', () => {
+  initAudio();
+  soundEnabled = !soundEnabled;
+  soundToggle.classList.toggle('muted', !soundEnabled);
+  soundToggle.innerHTML = soundEnabled 
+    ? '<i class="fa-solid fa-volume-high"></i>' 
+    : '<i class="fa-solid fa-volume-xmark"></i>';
+  if (soundEnabled) playClick();
+});
+
+// ============ TOAST ============
+function showToast(msg, icon = 'circle-check') {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  toast.querySelector('i').className = `fa-solid fa-${icon}`;
+  toastMsg.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+// ============ SIMULATION STATE ============
+const state = {
+  func: 'linear',
+  params: { a: 1, b: 0, c: 0 },
+  scale: 1,
+  offsetX: 0,
+  offsetY: 0,
+  isDragging: false,
+  dragStart: { x: 0, y: 0 }
+};
+
+const defaultParams = {
+  linear: { a: 1, b: 0, c: 0 },
+  kuadrat: { a: 1, b: 0, c: 0 },
+  eksponen: { a: 1, b: 2, c: 0 }
+};
+
+const paramConfig = {
+  linear: [
+    { key: 'a', label: 'a', desc: 'Gradien', min: -5, max: 5, step: 0.1, default: 1 },
+    { key: 'b', label: 'b', desc: 'Konstanta', min: -10, max: 10, step: 0.5, default: 0 }
+  ],
+  kuadrat: [
+    { key: 'a', label: 'a', desc: 'Koef. x²', min: -3, max: 3, step: 0.1, default: 1 },
+    { key: 'b', label: 'b', desc: 'Koef. x', min: -10, max: 10, step: 0.5, default: 0 },
+    { key: 'c', label: 'c', desc: 'Konstanta', min: -10, max: 10, step: 0.5, default: 0 }
+  ],
+  eksponen: [
+    { key: 'a', label: 'a', desc: 'Pengali', min: 0.5, max: 5, step: 0.1, default: 1 },
+    { key: 'b', label: 'b', desc: 'Basis', min: 0.1, max: 5, step: 0.1, default: 2 }
+  ]
+};
+
+// ============ CANVAS SETUP ============
+const canvas = document.getElementById('graphCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const wrapper = canvas.parentElement;
+  if (!wrapper) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = wrapper.clientWidth;
+  const h = wrapper.clientHeight;
+  if (w === 0 || h === 0) return;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  drawGraph();
+  drawMiniGraphs();
+});
+
+// ============ FUNCTION EVALUATION ============
+function evalFunction(x, type = state.func, params = state.params) {
+  switch(type) {
+    case 'linear':
+      return params.a * x + params.b;
+    case 'kuadrat':
+      return params.a * x * x + params.b * x + params.c;
+    case 'eksponen':
+      return params.a * Math.pow(params.b, x);
+  }
+}
+
+// ============ DRAW GRAPH ============
+function drawGraph() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (w === 0 || h === 0) return;
+  
+  const cx = w / 2 + state.offsetX;
+  const cy = h / 2 + state.offsetY;
+  const unit = 40 * state.scale;
+  
+  ctx.fillStyle = 'rgba(6, 8, 24, 0.95)';
+  ctx.fillRect(0, 0, w, h);
+  
+  // Grid minor
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.04)';
+  ctx.lineWidth = 1;
+  for (let x = cx % (unit/2); x < w; x += unit/2) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = cy % (unit/2); y < h; y += unit/2) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  
+  // Grid major
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
+  ctx.lineWidth = 1;
+  for (let x = cx % unit; x < w; x += unit) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = cy % unit; y < h; y += unit) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  
+  // Axes
+  ctx.strokeStyle = 'rgba(232, 238, 249, 0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, cy);
+  ctx.lineTo(w, cy);
+  ctx.moveTo(cx, 0);
+  ctx.lineTo(cx, h);
+  ctx.stroke();
+  
+  // Axis labels
+  ctx.fillStyle = 'rgba(138, 148, 184, 0.7)';
+  ctx.font = '10px JetBrains Mono';
+  ctx.textAlign = 'center';
+  for (let i = -20; i <= 20; i++) {
+    if (i === 0) continue;
+    const x = cx + i * unit;
+    if (x > 10 && x < w - 10) {
+      ctx.fillText(i, x, cy + 14);
+    }
+    const y = cy - i * unit;
+    if (y > 10 && y < h - 10) {
+      ctx.textAlign = 'right';
+      ctx.fillText(i, cx - 6, y + 3);
+      ctx.textAlign = 'center';
+    }
+  }
+  ctx.fillStyle = 'rgba(232, 238, 249, 0.9)';
+  ctx.font = 'bold 11px JetBrains Mono';
+  ctx.fillText('X', w - 14, cy - 8);
+  ctx.fillText('Y', cx + 12, 14);
+  
+  // Draw function curve
+  const colors = {
+    linear: '#00e5ff',
+    kuadrat: '#ffb340',
+    eksponen: '#ff3d7f'
+  };
+  const color = colors[state.func];
+  
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 12;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  
+  let first = true;
+  const step = 0.5;
+  for (let px = 0; px <= w; px += step) {
+    const xVal = (px - cx) / unit;
+    let yVal;
+    try {
+      yVal = evalFunction(xVal);
+      if (!isFinite(yVal) || isNaN(yVal)) continue;
+    } catch(e) { continue; }
+    
+    const py = cy - yVal * unit;
+    
+    if (py < -1000 || py > h + 1000) {
+      first = true;
+      continue;
+    }
+    
+    if (first) {
+      ctx.moveTo(px, py);
+      first = false;
+    } else {
+      ctx.lineTo(px, py);
+    }
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  
+  drawKeyPoints(cx, cy, unit, color);
+}
+
+function drawKeyPoints(cx, cy, unit, color) {
+  const p = state.params;
+  
+  if (state.func === 'linear') {
+    const yInt = p.b;
+    const py = cy - yInt * unit;
+    if (py > 0 && py < canvas.clientHeight) {
+      drawPoint(cx, py, color, `(0, ${yInt.toFixed(1)})`);
+    }
+    if (p.a !== 0) {
+      const xInt = -p.b / p.a;
+      const px = cx + xInt * unit;
+      if (px > 0 && px < canvas.clientWidth) {
+        drawPoint(px, cy, color, `(${xInt.toFixed(2)}, 0)`);
+      }
+    }
+  } else if (state.func === 'kuadrat') {
+    if (p.a !== 0) {
+      const vx = -p.b / (2 * p.a);
+      const vy = evalFunction(vx);
+      const px = cx + vx * unit;
+      const py = cy - vy * unit;
+      if (px > 0 && px < canvas.clientWidth && py > 0 && py < canvas.clientHeight) {
+        drawPoint(px, py, color, `P(${vx.toFixed(2)}, ${vy.toFixed(2)})`, true);
+      }
+    }
+    const yInt = p.c;
+    const py = cy - yInt * unit;
+    if (py > 0 && py < canvas.clientHeight) {
+      drawPoint(cx, py, color, `(0, ${yInt.toFixed(1)})`);
+    }
+  } else if (state.func === 'eksponen') {
+    const yInt = p.a;
+    const py = cy - yInt * unit;
+    if (py > 0 && py < canvas.clientHeight) {
+      drawPoint(cx, py, color, `(0, ${yInt.toFixed(2)})`);
+    }
+    const y1 = p.a * p.b;
+    const px1 = cx + unit;
+    const py1 = cy - y1 * unit;
+    if (px1 > 0 && px1 < canvas.clientWidth && py1 > 0 && py1 < canvas.clientHeight) {
+      drawPoint(px1, py1, color, `(1, ${y1.toFixed(2)})`);
+    }
+    ctx.strokeStyle = 'rgba(255, 61, 127, 0.3)';
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cy);
+    ctx.lineTo(canvas.clientWidth, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function drawPoint(x, y, color, label, isVertex = false) {
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.arc(x, y, isVertex ? 6 : 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  
+  ctx.strokeStyle = '#060818';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, isVertex ? 6 : 4.5, 0, Math.PI * 2);
+  ctx.stroke();
+  
+  if (label) {
+    ctx.fillStyle = 'rgba(6, 8, 24, 0.9)';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    const tw = ctx.measureText(label).width;
+    const padX = 6, padY = 3;
+    const boxW = tw + padX * 2;
+    const boxH = 16;
+    const boxX = x + 10;
+    const boxY = y - boxH / 2;
+    
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(boxX, boxY, boxW, boxH, 4);
+    } else {
+      ctx.rect(boxX, boxY, boxW, boxH);
+    }
+    ctx.fill();
+    ctx.stroke();
+    
+    ctx.fillStyle = color;
+    ctx.font = '10px JetBrains Mono';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, boxX + padX, boxY + boxH/2);
+    ctx.textBaseline = 'alphabetic';
+  }
+}
+
+// ============ UPDATE EQUATION DISPLAY ============
+function updateEquation() {
+  const p = state.params;
+  const eq = document.getElementById('equationDisplay');
+  const canvasTitle = document.getElementById('canvasTitle');
+  const legendLabel = document.getElementById('legendLabel');
+  
+  eq.className = 'equation-display ' + state.func;
+  
+  if (state.func === 'linear') {
+    const aSign = p.a >= 0 ? '' : '−';
+    const bSign = p.b >= 0 ? '+' : '−';
+    eq.textContent = `f(x) = ${aSign}${Math.abs(p.a).toFixed(1)}x ${bSign} ${Math.abs(p.b).toFixed(1)}`;
+    canvasTitle.textContent = 'Grafik Fungsi Linear';
+    legendLabel.textContent = 'f(x) = ax + b';
+  } else if (state.func === 'kuadrat') {
+    const aSign = p.a >= 0 ? '' : '−';
+    const bSign = p.b >= 0 ? '+' : '−';
+    const cSign = p.c >= 0 ? '+' : '−';
+    eq.textContent = `f(x) = ${aSign}${Math.abs(p.a).toFixed(1)}x² ${bSign} ${Math.abs(p.b).toFixed(1)}x ${cSign} ${Math.abs(p.c).toFixed(1)}`;
+    canvasTitle.textContent = 'Grafik Fungsi Kuadrat';
+    legendLabel.textContent = 'f(x) = ax² + bx + c';
+  } else {
+    eq.textContent = `f(x) = ${p.a.toFixed(1)} · ${p.b.toFixed(1)}^x`;
+    canvasTitle.textContent = 'Grafik Fungsi Eksponensial';
+    legendLabel.textContent = 'f(x) = a · b^x';
+  }
+}
+
+// ============ UPDATE CHARACTERISTICS ============
+function updateCharacteristics() {
+  const list = document.getElementById('characteristicList');
+  const p = state.params;
+  const analysisLabel = document.getElementById('analysisLabel');
+  const analysisValue = document.getElementById('analysisValue');
+  const analysisNote = document.getElementById('analysisNote');
+  
+  let items = '';
+  
+  if (state.func === 'linear') {
+    const xInt = p.a !== 0 ? (-p.b / p.a).toFixed(2) : '∞';
+    const arah = p.a > 0 ? 'Naik ke kanan' : p.a < 0 ? 'Turun ke kanan' : 'Horizontal';
+    items = `
+      <div class="char-item">
+        <div class="char-label">Bentuk Grafik</div>
+        <div class="char-value">Garis Lurus</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Gradien (a)</div>
+        <div class="char-value">${p.a.toFixed(2)}</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Titik Potong Y</div>
+        <div class="char-value">(0, ${p.b.toFixed(2)})</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Titik Potong X</div>
+        <div class="char-value">(${xInt}, 0)</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Arah</div>
+        <div class="char-value">${arah}</div>
+      </div>
+    `;
+    analysisLabel.textContent = 'Analisis Gradien';
+    analysisValue.textContent = `a = ${p.a.toFixed(2)}`;
+    analysisNote.textContent = p.a > 0 
+      ? 'Gradien positif: garis naik dari kiri ke kanan. Semakin besar |a|, semakin curam.' 
+      : p.a < 0 
+      ? 'Gradien negatif: garis turun dari kiri ke kanan. Semakin besar |a|, semakin curam.'
+      : 'Gradien nol: garis horizontal sejajar dengan sumbu X.';
+  } else if (state.func === 'kuadrat') {
+    const vertexX = p.a !== 0 ? (-p.b / (2 * p.a)).toFixed(2) : '∞';
+    const vertexY = p.a !== 0 ? evalFunction(-p.b / (2 * p.a)).toFixed(2) : '∞';
+    const D = p.b * p.b - 4 * p.a * p.c;
+    const arah = p.a > 0 ? 'Terbuka ke atas (∪)' : p.a < 0 ? 'Terbuka ke bawah (∩)' : 'Bukan kuadrat';
+    let akar;
+    if (D > 0) akar = `2 akar berbeda (Δ=${D.toFixed(1)})`;
+    else if (D === 0) akar = `1 akar kembar (Δ=0)`;
+    else akar = `Tidak ada akar (Δ=${D.toFixed(1)})`;
+    
+    items = `
+      <div class="char-item">
+        <div class="char-label">Bentuk Grafik</div>
+        <div class="char-value">Parabola</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Arah Pembukaan</div>
+        <div class="char-value">${arah}</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Titik Puncak</div>
+        <div class="char-value">(${vertexX}, ${vertexY})</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Sumbu Simetri</div>
+        <div class="char-value">x = ${vertexX}</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Titik Potong Y</div>
+        <div class="char-value">(0, ${p.c.toFixed(2)})</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Diskriminan</div>
+        <div class="char-value">${D.toFixed(2)} &mdash; ${akar}</div>
+      </div>
+    `;
+    analysisLabel.textContent = 'Analisis Parabola';
+    analysisValue.textContent = `Δ = ${D.toFixed(2)}`;
+    analysisNote.textContent = p.a > 0
+      ? 'Parabola terbuka ke atas, memiliki nilai minimum pada titik puncak.'
+      : 'Parabola terbuka ke bawah, memiliki nilai maksimum pada titik puncak.';
+  } else {
+    const yInt = p.a.toFixed(2);
+    const y1 = (p.a * p.b).toFixed(2);
+    const tipe = p.b > 1 ? 'Pertumbuhan' : p.b < 1 && p.b > 0 ? 'Peluruhan' : 'Konstan';
+    items = `
+      <div class="char-item">
+        <div class="char-label">Bentuk Grafik</div>
+        <div class="char-value">Kurva Eksponensial</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Nilai Awal (a)</div>
+        <div class="char-value">${yInt}</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Basis (b)</div>
+        <div class="char-value">${p.b.toFixed(2)}</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Titik Potong Y</div>
+        <div class="char-value">(0, ${yInt})</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Nilai f(1)</div>
+        <div class="char-value">${y1}</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Asimtot Mendatar</div>
+        <div class="char-value">y = 0</div>
+      </div>
+      <div class="char-item">
+        <div class="char-label">Perilaku</div>
+        <div class="char-value">${tipe}</div>
+      </div>
+    `;
+    analysisLabel.textContent = 'Analisis Eksponensial';
+    analysisValue.textContent = `b = ${p.b.toFixed(2)}`;
+    analysisNote.textContent = p.b > 1
+      ? 'Fungsi pertumbuhan: nilai f(x) meningkat sangat cepat seiring x bertambah.'
+      : 'Fungsi peluruhan: nilai f(x) menurun dan mendekati 0 seiring x bertambah.';
+  }
+  
+  list.innerHTML = items;
+}
+
+// ============ BUILD SLIDERS ============
+function buildSliders() {
+  const container = document.getElementById('sliderContainer');
+  container.innerHTML = '';
+  const configs = paramConfig[state.func];
+  
+  configs.forEach(cfg => {
+    const group = document.createElement('div');
+    group.className = 'slider-group';
+    group.innerHTML = `
+      <div class="slider-label">
+        <span class="param">${cfg.label}</span>
+        <span class="value" id="val-${cfg.key}">${state.params[cfg.key].toFixed(1)}</span>
+      </div>
+      <input type="range" 
+             id="slider-${cfg.key}" 
+             min="${cfg.min}" 
+             max="${cfg.max}" 
+             step="${cfg.step}" 
+             value="${state.params[cfg.key]}">
+      <div style="font-size:9.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">
+        ${cfg.desc} &middot; [${cfg.min} sampai ${cfg.max}]
+      </div>
+    `;
+    container.appendChild(group);
+    
+    const slider = group.querySelector('input');
+    slider.addEventListener('input', (e) => {
+      state.params[cfg.key] = parseFloat(e.target.value);
+      document.getElementById(`val-${cfg.key}`).textContent = state.params[cfg.key].toFixed(1);
+      updateEquation();
+      updateCharacteristics();
+      drawGraph();
+      playSlider();
+    });
+  });
+}
+
+// ============ FUNCTION SELECTOR ============
+document.querySelectorAll('.func-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    initAudio();
+    const func = btn.dataset.func;
+    state.func = func;
+    
+    state.params = { ...defaultParams[func] };
+    state.offsetX = 0;
+    state.offsetY = 0;
+    state.scale = 1;
+    
+    document.querySelectorAll('.func-btn').forEach(b => {
+      b.classList.remove('active', 'linear', 'kuadrat', 'eksponen');
+    });
+    btn.classList.add('active', func);
+    
+    buildSliders();
+    updateEquation();
+    updateCharacteristics();
+    drawGraph();
+    document.getElementById('scaleLabel').textContent = '1.0x';
+    playClick();
+  });
+});
+
+// ============ RESET BUTTON ============
+document.getElementById('btnReset').addEventListener('click', () => {
+  initAudio();
+  state.params = { ...defaultParams[state.func] };
+  state.offsetX = 0;
+  state.offsetY = 0;
+  state.scale = 1;
+  
+  buildSliders();
+  updateEquation();
+  updateCharacteristics();
+  drawGraph();
+  document.getElementById('scaleLabel').textContent = '1.0x';
+  playReset();
+  showToast('Parameter berhasil direset', 'rotate-left');
+});
+
+// ============ ZOOM ============
+document.getElementById('btnScreenshot').addEventListener('click', () => {
+  state.scale = Math.min(state.scale * 1.2, 3);
+  document.getElementById('scaleLabel').textContent = state.scale.toFixed(1) + 'x';
+  drawGraph();
+  playClick();
+});
+
+document.getElementById('btnZoomOut').addEventListener('click', () => {
+  state.scale = Math.max(state.scale / 1.2, 0.4);
+  document.getElementById('scaleLabel').textContent = state.scale.toFixed(1) + 'x';
+  drawGraph();
+  playClick();
+});
+
+// ============ CANVAS DRAG ============
+canvas.addEventListener('mousedown', (e) => {
+  state.isDragging = true;
+  state.dragStart = { x: e.clientX - state.offsetX, y: e.clientY - state.offsetY };
+  canvas.style.cursor = 'grabbing';
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  if (state.isDragging) {
+    state.offsetX = e.clientX - state.dragStart.x;
+    state.offsetY = e.clientY - state.dragStart.y;
+    drawGraph();
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  state.isDragging = false;
+  canvas.style.cursor = 'grab';
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const delta = e.deltaY > 0 ? 0.9 : 1.1;
+  state.scale = Math.max(0.4, Math.min(3, state.scale * delta));
+  document.getElementById('scaleLabel').textContent = state.scale.toFixed(1) + 'x';
+  drawGraph();
+}, { passive: false });
+
+canvas.style.cursor = 'grab';
+
+// ============ LKPD ============
+document.getElementById('btnSaveLkpd').addEventListener('click', () => {
+  initAudio();
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) {
+    showToast('Isi nama terlebih dahulu', 'triangle-exclamation');
+    return;
+  }
+  
+  const answers = {};
+  document.querySelectorAll('.answer-input[data-q]').forEach(input => {
+    answers['q' + input.dataset.q] = input.value;
+  });
+  
+  try {
+    const data = { name, answers, timestamp: new Date().toISOString() };
+    localStorage.setItem('mathlab_lkpd', JSON.stringify(data));
+    playSuccess();
+    showToast('Jawaban berhasil disimpan', 'floppy-disk');
+  } catch(e) {
+    showToast('Gagal menyimpan jawaban', 'triangle-exclamation');
+  }
+});
+
+document.getElementById('btnClearLkpd').addEventListener('click', () => {
+  initAudio();
+  document.querySelectorAll('.answer-input[data-q]').forEach(input => {
+    input.value = '';
+  });
+  document.getElementById('studentName').value = '';
+  playReset();
+  showToast('Semua jawaban dihapus', 'trash');
+});
+
+try {
+  const saved = localStorage.getItem('mathlab_lkpd');
+  if (saved) {
+    const data = JSON.parse(saved);
+    if (data.name) document.getElementById('studentName').value = data.name;
+    if (data.answers) {
+      Object.keys(data.answers).forEach(key => {
+        const qNum = key.replace('q', '');
+        const input = document.querySelector(`.answer-input[data-q="${qNum}"]`);
+        if (input) input.value = data.answers[key];
+      });
+    }
+  }
+} catch(e) {}
+
+// ============ MINI GRAPHS (TEORI) ============
+function drawMiniGraph(canvasId, type, color) {
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  const ictx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth;
+  const h = c.clientHeight;
+  if (w === 0 || h === 0) return;
+  c.width = w * dpr;
+  c.height = h * dpr;
+  ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  
+  ictx.fillStyle = 'rgba(6, 8, 24, 0.5)';
+  ictx.fillRect(0, 0, w, h);
+  
+  const cx = w / 2;
+  const cy = h / 2;
+  const unit = Math.min(w, h) / 8;
+  
+  ictx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
+  ictx.lineWidth = 0.5;
+  for (let i = -4; i <= 4; i++) {
+    ictx.beginPath();
+    ictx.moveTo(cx + i * unit, 0);
+    ictx.lineTo(cx + i * unit, h);
+    ictx.stroke();
+    ictx.beginPath();
+    ictx.moveTo(0, cy + i * unit);
+    ictx.lineTo(w, cy + i * unit);
+    ictx.stroke();
+  }
+  
+  ictx.strokeStyle = 'rgba(232, 238, 249, 0.3)';
+  ictx.lineWidth = 1;
+  ictx.beginPath();
+  ictx.moveTo(0, cy);
+  ictx.lineTo(w, cy);
+  ictx.moveTo(cx, 0);
+  ictx.lineTo(cx, h);
+  ictx.stroke();
+  
+  ictx.shadowColor = color;
+  ictx.shadowBlur = 6;
+  ictx.strokeStyle = color;
+  ictx.lineWidth = 2;
+  ictx.beginPath();
+  
+  let params;
+  if (type === 'linear') params = { a: 1, b: 0.5 };
+  else if (type === 'kuadrat') params = { a: 0.5, b: 0, c: -1 };
+  else params = { a: 0.5, b: 1.5 };
+  
+  let first = true;
+  for (let px = 0; px <= w; px += 0.5) {
+    const x = (px - cx) / unit;
+    let y;
+    if (type === 'linear') y = params.a * x + params.b;
+    else if (type === 'kuadrat') y = params.a * x * x + params.b * x + params.c;
+    else y = params.a * Math.pow(params.b, x);
+    
+    const py = cy - y * unit;
+    if (py < -50 || py > h + 50) { first = true; continue; }
+    
+    if (first) { ictx.moveTo(px, py); first = false; }
+    else { ictx.lineTo(px, py); }
+  }
+  ictx.stroke();
+  ictx.shadowBlur = 0;
+}
+
+function drawMiniGraphs() {
+  drawMiniGraph('miniLinear', 'linear', '#00e5ff');
+  drawMiniGraph('miniKuadrat', 'kuadrat', '#ffb340');
+  drawMiniGraph('miniEksponen', 'eksponen', '#ff3d7f');
+}
+
+// ============ INITIALIZATION ============
+function init() {
+  buildSliders();
+  updateEquation();
+  updateCharacteristics();
+  resizeCanvas();
+  drawGraph();
+  drawMiniGraphs();
+}
+
+// Initialize on load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    buildSliders();
+    updateEquation();
+    updateCharacteristics();
+    drawMiniGraphs();
+  }, 100);
+});
+
+// Pre-initialize main lab in background
+setTimeout(init, 1500);
+
+</script>
+</body>
+</html>
